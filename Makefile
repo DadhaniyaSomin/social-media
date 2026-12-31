@@ -1,0 +1,41 @@
+# Local development. The API reads DATABASE_URL and REDIS_URL from the environment.
+DATABASE_URL ?= postgres://admin:password@localhost:5432/Lok?sslmode=disable&connect_timeout=5
+# o is for database number , redis can have 16 of them
+REDIS_URL ?= redis://localhost:6379/0
+export DATABASE_URL REDIS_URL
+
+.PHONY: up down run test seed load explain
+
+# start Postgres, redis  and wait until it is healthy
+up:
+	docker compose up -d --wait
+
+# stop Postgres and redis (the data stays in its volume)
+down:
+	docker compose down
+
+# build the API into bin/ and run it
+run:
+	go build -o bin/api ./cmd/api
+	./bin/api
+
+test:
+	go test -race ./...
+
+# fill the database with a graph of 100,000 users (it empties it first)
+seed:
+	go run ./cmd/seed --users 100000 --seed 1
+
+# run a k6 script from load/, in Docker: make load S=feed
+S ?= feed
+load:
+	docker compose run --rm -e VUS -e READERS k6 run /load/$(S).js
+
+# what Postgres does to build one user's feed: make explain U=42
+explain:
+	@docker compose exec -T lok-postgres-1 psql -U admin -v user=$(U) < db/explain/feed.sql \
+	| grep -E "Scan|Execution"   
+
+# one redis command , run this in container , make redis C=dbsize
+redis:
+	@docker compose exec redis redis-cli $(C)

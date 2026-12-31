@@ -1,0 +1,65 @@
+### Create user
+# @name createUser
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "handle": "somin_feed_cache"
+}
+
+### Create anonymous post
+# @name anonymousPost
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+  "body": "Who am I 1?"
+}
+
+### List user posts
+# @name listPosts
+GET {{baseUrl}}/users/somin/posts
+
+### Create authenticated post
+# @name authenticatedPost
+POST {{baseUrl}}/posts
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "body": "Building Lok, one feature at a time."
+}
+
+
+### Follow 
+# @name followUser
+POST {{baseUrl}}/users/somin/follow
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+
+### Unfollow 
+# @name unfollowUser
+DELETE {{baseUrl}}/users/somin_test1/follow
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+
+### Feed
+# @name feedWithOutLimitOffset
+GET {{baseUrl}}/feed
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+#### Feed
+## @name feedWithOutLimitOffset
+#GET {{baseUrl}}/feed?limit=2&offset=2
+#Content-Type: application/json
+#Authorization: Bearer {{authToken}}
+
+### Feed
+# @name feedWithOutLimitOffset
+GET {{baseUrl}}/feed?limit=2&cursor=6
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+

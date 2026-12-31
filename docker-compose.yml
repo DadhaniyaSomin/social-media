@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=Lok
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U admin -d Lok"]
+      timeout: 2s
+      interval: 2s
+      retries: 15
+      start_period: 10s
+
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@example.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    ports:
+      - "8443:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+  k6:
+    image: grafana/k6:2.4.0
+    profiles:
+      - load
+    network_mode: host
+    volumes:
+      - ./load:/load
+    environment:
+      BASE_URL: http://127.0.0.1:8081
+
+  redis-lok:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "--appendonly","no"]  ## no disk use
+    ports: 
+     - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli","ping"]
+      interval: 2s
+      timeout: 2s 
+      retries: 15
+
+
+volumes:
+  pgdata:
+  pgadmin_data:
+
+networks:
+  lok_net:
+    driver: bridge
